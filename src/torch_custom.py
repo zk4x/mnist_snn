@@ -1,11 +1,8 @@
 import time
-
 import numpy as np
 import torch
 import torch.nn as nn
-from safetensors.torch import load_file
-
-from mnist_data import get_mnist_data
+from safetensors import safe_open
 
 
 def he_kaiming_init(rows, cols):
@@ -190,16 +187,21 @@ def train():
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     print(f"Using device: {device} (custom backward)")
 
-    train_images, train_labels, test_images, test_labels = get_mnist_data()
+    print("Loading MNIST...")
+    with safe_open("mnist.safetensors", framework="np") as f:
+        train_images = f.get_tensor("train_images")
+        train_labels = f.get_tensor("train_labels")
+        test_images = f.get_tensor("test_images")
+        test_labels = f.get_tensor("test_labels")
 
-    train_x = train_images.view(-1, 784).to(device)
-    train_y = train_labels.to(device)
-    test_x = test_images.view(-1, 784).to(device)
-    test_y = test_labels.to(device)
+    train_x = torch.tensor(train_images).view(-1, 784).to(device)
+    train_y = torch.tensor(train_labels).to(device)
+    test_x = torch.tensor(test_images).view(-1, 784).to(device)
+    test_y = torch.tensor(test_labels).to(device)
 
     np.random.seed(0)
     model = SNN(T=30).to(device)
-    model.compile()
+    #model.compile()
     lr = 3e-3
     optimizer = torch.optim.Adam(model.parameters(), lr=lr)
 

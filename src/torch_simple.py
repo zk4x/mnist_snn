@@ -119,7 +119,7 @@ def train():
     test_loader = DataLoader(test_set, batch_size=256, shuffle=False)
 
     model = SNN(T=30).to(device)
-    model.compile()
+    #model.compile()
     optimizer = optim.Adam(model.parameters(), lr=3e-3)
     criterion = nn.CrossEntropyLoss()
 
